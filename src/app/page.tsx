@@ -1,95 +1,120 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+    <>
+      {/* Hero Section */}
+      <section className="hero">
+        <div className="container text-center">
+          <h1 className="fw-bold text-white">Temukan Produk Terbaik untuk Anda</h1>
+          <p className="lead text-white-50">Dapatkan diskon hingga 50% untuk produk pilihan</p>
+          <Link href="/product" className="btn btn-lg btn-light fw-bold">
+            Jelajahi Sekarang
+          </Link>
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      {/* Kategori Produk */}
+      <section className="categories py-5">
+        <div className="container text-center">
+          <h2 className="fw-bold">Kategori Populer</h2>
+          <div className="row mt-4">
+            {[
+              { name: 'Fashion', icon: '👗' },
+              { name: 'Elektronik', icon: '📱' },
+              { name: 'Kecantikan', icon: '💄' },
+              { name: 'Olahraga', icon: '🏀' },
+            ].map((category, index) => (
+              <div key={index} className="col-md-3">
+                <div className="category-card">
+                  <span className="category-icon">{category.icon}</span>
+                  <h5 className="mt-2">{category.name}</h5>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Produk Terpopuler */}
+      <section className="popular-products py-5 bg-light">
+        <div className="container">
+          <h2 className="fw-bold text-center">🔥 Produk Terpopuler</h2>
+          <div className="row mt-4">
+            {[
+              {
+                id: 1,
+                name: 'Sneakers Nike Air',
+                price: 1500000,
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff'
+              },
+              {
+                id: 2,
+                name: 'Tas Ransel Premium',
+                price: 850000,
+                image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62'
+              },
+              {
+                id: 3,
+                name: 'Jam Tangan Classic',
+                price: 2000000,
+                image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d'
+              }
+            ].map((product) => (
+              <div key={product.id} className="col-md-4">
+                <div className="card product-card shadow-sm border-0">
+                  <img 
+                    src={`${product.image}?auto=format&fit=crop&w=500&q=60`} 
+                    className="card-img-top rounded" 
+                    alt={product.name}
+                    style={{ height: '300px', objectFit: 'cover' }}
+                  />
+                  <div className="card-body text-center">
+                    <h5 className="card-title">{product.name}</h5>
+                    <p className="text-primary fw-bold">Rp {product.price.toLocaleString()}</p>
+                    <Link href={`/product/${product.id}`} className="btn btn-outline-primary btn-sm">
+                      Lihat Detail
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimoni */}
+      <section className="testimonials py-5">
+        <div className="container text-center">
+          <h2 className="fw-bold">💬 Apa Kata Mereka?</h2>
+          <div className="row mt-4">
+            {[
+              { name: 'Andi', text: 'Produk berkualitas, sangat puas!' },
+              { name: 'Rina', text: 'Pelayanan cepat dan ramah.' },
+              { name: 'Budi', text: 'Barang sesuai deskripsi, recommended!' },
+            ].map((testimonial, index) => (
+              <div key={index} className="col-md-4">
+                <div className="testimonial-card">
+                  <p>"{testimonial.text}"</p>
+                  <h6 className="fw-bold mt-2">- {testimonial.name}</h6>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Call to Action */}
+      <section className="cta py-5 bg-primary text-white text-center">
+        <div className="container">
+          <h2 className="fw-bold">💌 Dapatkan Penawaran Terbaik!</h2>
+          <p className="lead">Subscribe untuk mendapatkan diskon dan promo terbaru.</p>
+          <div className="d-flex justify-content-center">
+            <input type="email" className="form-control w-50 me-2" placeholder="Masukkan email Anda" />
+            <button className="btn btn-light fw-bold">Subscribe</button>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

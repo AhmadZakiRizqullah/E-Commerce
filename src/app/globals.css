@@ -40,3 +40,86 @@ a {
     color-scheme: dark;
   }
 }
+
+.hero {
+  background: url('/hero-bg.jpg') center/cover no-repeat;
+  height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.category-card {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.category-card:hover {
+  background: #e9ecef;
+  transform: translateY(-5px);
+}
+
+.category-icon {
+  font-size: 2rem;
+}
+
+/* Produk Terpopuler */
+.product-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Testimoni */
+.testimonial-card {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Call to Action */
+.cta {
+  padding: 50px 0;
+}/* Halaman Detail Produk */
+.img-fluid {
+  max-width: 100%;
+  height: auto;
+}
+
+.review-box {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.card-img-top {
+  object-fit: cover;
+  height: 200px;
+}
+
+.related-products .card {
+  transition: all 0.3s ease;
+}
+
+.related-products .card:hover {
+  transform: scale(1.05);
+}
+
+
