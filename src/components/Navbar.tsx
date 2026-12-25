@@ -1,9 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/lib/cart';
 
 export default function Navbar() {
-  const [cartCount] = useState(0); // Nanti akan terhubung dengan Redux
+  const cartCount = useSelector((state: RootState) =>
+    Object.values(state.cart.items).reduce((sum, quantity) => sum + quantity, 0)
+  );
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { isValidObjectId } from 'mongoose';
 import { Product } from '@/models/Product';
 import { connectDB } from '@/lib/db';
+import AddToCartButton from '@/components/AddToCartButton';
 
 export default async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,7 +35,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ id: 
               <strong>Stok:</strong> {product.stock > 0 ? `${product.stock} Tersedia` : 'Habis'}
             </p>
           )}
-          <button className="btn btn-success btn-lg">🛒 Tambah ke Keranjang</button>
+          <AddToCartButton productId={product._id.toString()} />
         </div>
       </div>
 

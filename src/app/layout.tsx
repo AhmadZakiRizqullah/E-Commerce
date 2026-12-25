@@ -1,6 +1,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './globals.css';
 import type { Metadata } from 'next';
+import CartProvider from '@/components/CartProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
@@ -17,10 +18,12 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body>
-        <Navbar />
-        {children}
-        <Footer />
-        </body>
+        <CartProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </CartProvider>
+      </body>
     </html>
   );
 }

@@ -3,59 +3,48 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FiShoppingCart, FiTrash2, FiMinus, FiPlus, FiArrowLeft } from 'react-icons/fi';
 import Link from 'next/link';
+import { useDispatch, useSelector } from 'react-redux';
+import { removeFromCart, setQuantity, store, type RootState } from '@/lib/cart';
 
-interface CartItem {
+interface Product {
   _id: string;
-  product: {
-    _id: string;
-    name: string;
-    price: number;
-    image: string;
-  };
-  quantity: number;
+  name: string;
+  price: number;
+  image: string;
 }
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { items, loaded } = useSelector((state: RootState) => state.cart);
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [goneCount, setGoneCount] = useState(0);
+  const isEmpty = Object.keys(items).length === 0;
 
   useEffect(() => {
-    fetchCartItems();
-  }, []);
+    if (!loaded || isEmpty) return;
+    const fetchProducts = async () => {
+      try {
+        const { data } = await axios.get<Product[]>('/api/products');
+        const gone = Object.keys(store.getState().cart.items).filter((id) => !data.some((product) => product._id === id));
+        if (gone.length > 0) setGoneCount(gone.length);
+        gone.forEach((id) => dispatch(removeFromCart(id)));
+        setProducts(data);
+        setFailed(false);
+      } catch (error) {
+        console.error('Error fetching cart products:', error);
+        setFailed(true);
+      }
+    };
+    fetchProducts();
+  }, [loaded, isEmpty, dispatch]);
 
-  const fetchCartItems = async () => {
-    try {
-      const response = await axios.get('/api/cart');
-      setCartItems(response.data);
-    } catch (error) {
-      console.error('Error fetching cart:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const updateQuantity = async (itemId: string, newQuantity: number) => {
-    if (newQuantity < 1) return;
-    try {
-      await axios.put(`/api/cart/${itemId}`, { quantity: newQuantity });
-      fetchCartItems();
-    } catch (error) {
-      console.error('Error updating quantity:', error);
-    }
-  };
-
-  const removeItem = async (itemId: string) => {
-    try {
-      await axios.delete(`/api/cart/${itemId}`);
-      fetchCartItems();
-    } catch (error) {
-      console.error('Error removing item:', error);
-    }
-  };
-
+  const cartItems = (products ?? [])
+    .filter((product) => items[product._id])
+    .map((product) => ({ product, quantity: items[product._id] }));
   const total = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
 
-  if (loading) {
+  if (!loaded || (!isEmpty && !products && !failed)) {
     return (
       <div className="container py-5">
         <div className="text-center">
@@ -76,7 +65,16 @@ export default function CartPage() {
           </h2>
         </div>
         <div className="card-body p-4">
-          {cartItems.length === 0 ? (
+          {goneCount > 0 && (
+            <div className="alert alert-warning" role="alert">
+              {goneCount} produk sudah tidak tersedia dan dihapus dari keranjang Anda.
+            </div>
+          )}
+          {!isEmpty && !products ? (
+            <div className="alert alert-danger mb-0" role="alert">
+              Keranjang gagal dimuat. Isinya tetap tersimpan, silakan muat ulang halaman ini.
+            </div>
+          ) : isEmpty ? (
             <div className="text-center py-5">
               <div className="display-1 text-muted mb-4">
                 <FiShoppingCart />
@@ -102,7 +100,7 @@ export default function CartPage() {
                   </thead>
                   <tbody>
                     {cartItems.map((item) => (
-                      <tr key={item._id}>
+                      <tr key={item.product._id}>
                         <td>
                           <div className="d-flex align-items-center">
                             <img 
@@ -118,14 +116,17 @@ export default function CartPage() {
                           <div className="d-flex align-items-center justify-content-center">
                             <button 
                               className="btn btn-sm btn-outline-secondary"
-                              onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                              aria-label="Kurangi jumlah"
+                              disabled={item.quantity === 1}
+                              onClick={() => dispatch(setQuantity({ id: item.product._id, quantity: item.quantity - 1 }))}
                             >
                               <FiMinus />
                             </button>
                             <span className="mx-2">{item.quantity}</span>
                             <button 
                               className="btn btn-sm btn-outline-secondary"
-                              onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                              aria-label="Tambah jumlah"
+                              onClick={() => dispatch(setQuantity({ id: item.product._id, quantity: item.quantity + 1 }))}
                             >
                               <FiPlus />
                             </button>
@@ -136,7 +137,8 @@ export default function CartPage() {
                         <td className="text-center">
                           <button 
                             className="btn btn-sm btn-danger"
-                            onClick={() => removeItem(item._id)}
+                            aria-label="Hapus"
+                            onClick={() => dispatch(removeFromCart(item.product._id))}
                           >
                             <FiTrash2 />
                           </button>
@@ -169,8 +171,8 @@ export default function CartPage() {
                 <Link href="/product" className="btn btn-outline-primary">
                   <FiArrowLeft className="me-2" />Lanjutkan Belanja
                 </Link>
-                <button className="btn btn-primary">
-                  Checkout
+                <button className="btn btn-primary" disabled>
+                  Checkout segera hadir
                 </button>
               </div>
             </>
