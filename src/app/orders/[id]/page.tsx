@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { connectDB } from '@/lib/db';
-import { grandTotal, orderCode, orderStatus, rupiah } from '@/lib/order';
+import { grandTotal, orderCode, orderStatus } from '@/lib/order';
+import { rupiah } from '@/lib/rupiah';
 import { Order, type IOrder } from '@/models/Order';
 
 export const metadata = { title: 'Pesanan Anda', robots: { index: false } };

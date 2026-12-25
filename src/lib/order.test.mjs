@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { grandTotal, orderInput, orderStatus, shippingInput, whatsappNumber } from './order.ts';
+import { grandTotal, orderInput, orderStatus, whatsappNumber } from './order.ts';
 
 const ID = 'a'.repeat(24);
 const valid = { name: 'Budi', phone: '0812-3456-7890', address: 'Jl. Merdeka No. 1, Bandung', items: { [ID]: 2 }, total: 50000 };
@@ -21,15 +21,6 @@ test('menolak isi keranjang yang tidak masuk akal', () => {
   for (const items of [{}, null, { [ID]: 0 }, { [ID]: -1 }, { [ID]: 1.5 }, { [ID]: 1000 }, { [ID]: '2' }, { $ne: 1 }]) {
     assert.equal(accepts({ items }), false, JSON.stringify(items));
   }
-});
-
-test('membaca ongkir dengan atau tanpa titik ribuan', () => {
-  const read = (text) => shippingInput.safeParse(text).data;
-  assert.equal(read('15000'), 15000);
-  assert.equal(read(' 15.000 '), 15000);
-  assert.equal(read('1.250.000'), 1250000);
-  assert.equal(read('0'), 0);
-  for (const text of ['', ' ', '15.5', '1.50', '-5000', '15,000', 'gratis', null]) assert.equal(read(text), undefined, String(text));
 });
 
 test('status dan total mengikuti ongkir dan pembayaran', () => {

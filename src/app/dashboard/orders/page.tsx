@@ -3,7 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { authOptions } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
-import { grandTotal, orderCode, orderStatus, rupiah, shippingInput, whatsappNumber } from '@/lib/order';
+import { grandTotal, orderCode, orderStatus, whatsappNumber } from '@/lib/order';
+import { parseRupiah, rupiah, rupiahHint, rupiahPattern } from '@/lib/rupiah';
 import { Order, type IOrder } from '@/models/Order';
 
 export const metadata = { title: 'Pesanan Masuk' };
@@ -11,10 +12,10 @@ export const metadata = { title: 'Pesanan Masuk' };
 async function setShipping(id: string, formData: FormData) {
   'use server';
   if (!(await getServerSession(authOptions))) throw new Error('Login diperlukan');
-  const shipping = shippingInput.safeParse(formData.get('shipping'));
-  if (!shipping.success) return;
+  const shipping = parseRupiah(formData.get('shipping'));
+  if (shipping === null) return;
   await connectDB();
-  await Order.updateOne({ _id: String(id), paid: false }, { shipping: shipping.data });
+  await Order.updateOne({ _id: String(id), paid: false }, { shipping });
   revalidatePath('/dashboard/orders');
 }
 
@@ -101,8 +102,8 @@ export default async function OrdersPage() {
                             className="form-control"
                             style={{ minWidth: '90px' }}
                             inputMode="numeric"
-                            pattern="\d+|\d{1,3}(\.\d{3})+"
-                            title="Angka saja, misalnya 15000 atau 15.000"
+                            pattern={rupiahPattern}
+                            title={rupiahHint}
                             defaultValue={order.shipping?.toLocaleString('id-ID')}
                             required
                           />

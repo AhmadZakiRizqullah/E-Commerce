@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { FiBox, FiDollarSign, FiFileText, FiImage, FiPlus } from 'react-icons/fi';
+import { rupiahHint, rupiahPattern } from '@/lib/rupiah';
 
 export default function CreateProduct() {
   const [form, setForm] = useState({
@@ -88,7 +89,10 @@ export default function CreateProduct() {
                   <div className="input-group">
                     <span className="input-group-text">Rp</span>
                     <input 
-                      type="number" 
+                      type="text" 
+                      inputMode="numeric"
+                      pattern={rupiahPattern}
+                      title={rupiahHint}
                       id="price"
                       name="price" 
                       value={form.price}
