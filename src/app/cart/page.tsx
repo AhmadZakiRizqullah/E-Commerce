@@ -3,8 +3,10 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FiShoppingCart, FiTrash2, FiMinus, FiPlus, FiArrowLeft } from 'react-icons/fi';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { removeFromCart, setQuantity, store, type RootState } from '@/lib/cart';
+import CheckoutForm from '@/components/CheckoutForm';
+import { loadCart, removeFromCart, setQuantity, store, type RootState } from '@/lib/cart';
 
 interface Product {
   _id: string;
@@ -15,10 +17,14 @@ interface Product {
 
 export default function CartPage() {
   const dispatch = useDispatch();
+  const router = useRouter();
   const { items, loaded } = useSelector((state: RootState) => state.cart);
   const [products, setProducts] = useState<Product[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [goneCount, setGoneCount] = useState(0);
+  const [refresh, setRefresh] = useState(0);
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [ordered, setOrdered] = useState(false);
   const isEmpty = Object.keys(items).length === 0;
 
   useEffect(() => {
@@ -37,14 +43,20 @@ export default function CartPage() {
       }
     };
     fetchProducts();
-  }, [loaded, isEmpty, dispatch]);
+  }, [loaded, isEmpty, refresh, dispatch]);
+
+  const handleOrdered = (id: string) => {
+    setOrdered(true);
+    dispatch(loadCart({}));
+    router.push(`/orders/${id}`);
+  };
 
   const cartItems = (products ?? [])
     .filter((product) => items[product._id])
     .map((product) => ({ product, quantity: items[product._id] }));
   const total = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
 
-  if (!loaded || (!isEmpty && !products && !failed)) {
+  if (ordered || !loaded || (!isEmpty && !products && !failed)) {
     return (
       <div className="container py-5">
         <div className="text-center">
@@ -171,10 +183,20 @@ export default function CartPage() {
                 <Link href="/product" className="btn btn-outline-primary">
                   <FiArrowLeft className="me-2" />Lanjutkan Belanja
                 </Link>
-                <button className="btn btn-primary" disabled>
-                  Checkout segera hadir
-                </button>
+                {!checkingOut && (
+                  <button className="btn btn-primary" onClick={() => setCheckingOut(true)}>
+                    Checkout
+                  </button>
+                )}
               </div>
+              {checkingOut && (
+                <CheckoutForm
+                  items={items}
+                  total={total}
+                  onStale={() => setRefresh(refresh + 1)}
+                  onOrdered={handleOrdered}
+                />
+              )}
             </>
           )}
         </div>

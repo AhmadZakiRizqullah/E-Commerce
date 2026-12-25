@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import axios from 'axios';
-import { signOut } from 'next-auth/react';
 import { FiBox, FiDollarSign, FiFileText, FiImage, FiPlus } from 'react-icons/fi';
 
 export default function CreateProduct() {
@@ -45,11 +44,6 @@ export default function CreateProduct() {
     <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
-          <div className="text-end mb-2">
-            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => signOut({ callbackUrl: '/' })}>
-              Keluar
-            </button>
-          </div>
           <div className="card shadow-sm border-0 rounded-lg">
             <div className="card-header bg-white py-3">
               <h3 className="text-center font-weight-bold text-primary mb-0">
