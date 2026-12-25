@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import axios from 'axios';
+import { signOut } from 'next-auth/react';
 import { FiBox, FiDollarSign, FiFileText, FiImage, FiPlus } from 'react-icons/fi';
 
 export default function CreateProduct() {
@@ -12,6 +13,7 @@ export default function CreateProduct() {
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -21,6 +23,7 @@ export default function CreateProduct() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setFailed(false);
     try {
       await axios.post('/api/products', form);
       setSuccess(true);
@@ -32,6 +35,7 @@ export default function CreateProduct() {
       });
     } catch (error) {
       console.error('Error adding product:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -41,6 +45,11 @@ export default function CreateProduct() {
     <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
+          <div className="text-end mb-2">
+            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => signOut({ callbackUrl: '/' })}>
+              Keluar
+            </button>
+          </div>
           <div className="card shadow-sm border-0 rounded-lg">
             <div className="card-header bg-white py-3">
               <h3 className="text-center font-weight-bold text-primary mb-0">
@@ -52,6 +61,12 @@ export default function CreateProduct() {
                 <div className="alert alert-success alert-dismissible fade show" role="alert">
                   Produk berhasil ditambahkan!
                   <button type="button" className="btn-close" onClick={() => setSuccess(false)}></button>
+                </div>
+              )}
+              {failed && (
+                <div className="alert alert-danger" role="alert">
+                  Produk gagal disimpan. Jika sesi login Anda habis,{' '}
+                  <a href="/api/auth/signin" target="_blank" className="alert-link">login lagi di tab baru</a>, lalu kirim ulang.
                 </div>
               )}
               
