@@ -7,7 +7,8 @@ export interface IOrder {
   phone: string;
   address: string;
   items: { name: string; price: number; quantity: number }[];
-  total: number;
+  total: number; // harga barang saja, belum termasuk ongkir
+  shipping?: number; // kosong sampai dihitung penjual
   paid: boolean;
   createdAt: Date;
 }
@@ -21,6 +22,7 @@ const OrderSchema = new Schema<IOrder>(
     address: { type: String, required: true },
     items: [{ _id: false, name: String, price: Number, quantity: Number }],
     total: { type: Number, required: true },
+    shipping: Number,
     paid: { type: Boolean, default: false },
   },
   { timestamps: true }

@@ -11,4 +11,29 @@ export const orderInput = z.object({
   total: z.number(),
 });
 
+// Titik berarti pemisah ribuan: "15.000" adalah lima belas ribu, bukan 15.
+export const shippingInput = z
+  .string()
+  .trim()
+  .max(11)
+  .regex(/^(\d+|\d{1,3}(\.\d{3})+)$/)
+  .transform((text) => Number(text.replaceAll('.', '')));
+
+interface Payable {
+  total: number;
+  shipping?: number | null;
+}
+
+export const grandTotal = ({ total, shipping }: Payable) => total + (shipping ?? 0);
+
+export function orderStatus({ paid, shipping }: { paid: boolean; shipping?: number | null }) {
+  if (paid) return { label: 'Sudah dibayar', color: 'text-bg-success' };
+  if (shipping == null) return { label: 'Menunggu ongkir', color: 'text-bg-secondary' };
+  return { label: 'Menunggu pembayaran', color: 'text-bg-warning' };
+}
+
+export const rupiah = (amount: number) => `Rp ${amount.toLocaleString('id-ID')}`;
+
+export const whatsappNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^0|^(?=8)/, '62');
+
 export const orderCode = (id: string) => id.slice(0, 8).toUpperCase();

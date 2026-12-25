@@ -46,7 +46,7 @@ export default function CheckoutForm({ items, total, onStale, onOrdered }: Props
         <textarea id="address" name="address" className="form-control" autoComplete="street-address" rows={3} maxLength={500} required />
       </div>
       {message && <div className="alert alert-danger" role="alert">{message}</div>}
-      <p className="text-muted">Pembayaran lewat transfer bank. Petunjuknya tampil setelah pesanan dibuat.</p>
+      <p className="text-muted">Setelah pesanan dibuat, penjual menghitung ongkir dan mengabari Anda. Pembayaran lewat transfer bank.</p>
       <button type="submit" className="btn btn-primary btn-lg" disabled={sending}>
         {sending ? 'Mengirim...' : 'Buat Pesanan'}
       </button>

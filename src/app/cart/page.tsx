@@ -169,11 +169,11 @@ export default function CartPage() {
                   </div>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span>Pengiriman</span>
-                    <span className="fw-bold">Gratis</span>
+                    <span className="fw-bold">Dihitung setelah pesanan dibuat</span>
                   </div>
                   <hr />
                   <div className="d-flex justify-content-between align-items-center">
-                    <span className="h5 mb-0">Total</span>
+                    <span className="h5 mb-0">Total belum termasuk ongkir</span>
                     <span className="h5 mb-0 text-primary">Rp {total.toLocaleString()}</span>
                   </div>
                 </div>
