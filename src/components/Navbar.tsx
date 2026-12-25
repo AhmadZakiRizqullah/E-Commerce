@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 export default function Navbar() {
-  const [cartCount, setCartCount] = useState(0); // Nanti akan terhubung dengan Redux
+  const [cartCount] = useState(0); // Nanti akan terhubung dengan Redux
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
@@ -14,13 +15,15 @@ export default function Navbar() {
         <button
           className="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded={menuOpen}
+          aria-label="Menu navigasi"
+          onClick={() => setMenuOpen(!menuOpen)}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
-        <div className="collapse navbar-collapse" id="navbarNav">
-          <ul className="navbar-nav ms-auto">
+        <div className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`} id="navbarNav">
+          <ul className="navbar-nav ms-auto" onClick={() => setMenuOpen(false)}>
             <li className="nav-item">
               <Link href="/product" className="nav-link">
                 Produk

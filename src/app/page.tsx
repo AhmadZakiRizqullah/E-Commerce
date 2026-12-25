@@ -72,8 +72,8 @@ export default function Home() {
                   <div className="card-body text-center">
                     <h5 className="card-title">{product.name}</h5>
                     <p className="text-primary fw-bold">Rp {product.price.toLocaleString()}</p>
-                    <Link href={`/product/${product.id}`} className="btn btn-outline-primary btn-sm">
-                      Lihat Detail
+                    <Link href="/product" className="btn btn-outline-primary btn-sm">
+                      Lihat Produk
                     </Link>
                   </div>
                 </div>
@@ -95,7 +95,7 @@ export default function Home() {
             ].map((testimonial, index) => (
               <div key={index} className="col-md-4">
                 <div className="testimonial-card">
-                  <p>"{testimonial.text}"</p>
+                  <p>&quot;{testimonial.text}&quot;</p>
                   <h6 className="fw-bold mt-2">- {testimonial.name}</h6>
                 </div>
               </div>
