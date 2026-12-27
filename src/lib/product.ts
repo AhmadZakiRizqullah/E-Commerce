@@ -1,0 +1,9 @@
+import { z } from 'zod';
+import { parseRupiah } from './rupiah';
+
+export const productInput = z.object({
+  name: z.string().trim().min(1, 'Nama wajib diisi'),
+  price: z.unknown().transform(parseRupiah).pipe(z.number('Harga tidak valid')),
+  description: z.string().trim().min(1, 'Deskripsi wajib diisi'),
+  image: z.string().trim().min(1, 'Gambar wajib diisi'),
+});
