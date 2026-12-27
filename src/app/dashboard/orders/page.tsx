@@ -1,10 +1,11 @@
 import { getServerSession } from 'next-auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import OrderTable from '@/components/OrderTable';
 import { authOptions } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
 import { grandTotal, orderCode, orderStatus, whatsappNumber } from '@/lib/order';
-import { parseRupiah, rupiah, rupiahHint, rupiahPattern } from '@/lib/rupiah';
+import { parseRupiah, rupiah } from '@/lib/rupiah';
 import { Order, type IOrder } from '@/models/Order';
 
 export const metadata = { title: 'Pesanan Masuk' };
@@ -48,87 +49,25 @@ export default async function OrdersPage() {
       {orders.length === 0 ? (
         <p className="text-muted">Belum ada pesanan.</p>
       ) : (
-        <div className="table-responsive">
-          <table className="table align-top">
-            <thead>
-              <tr>
-                <th scope="col">Pesanan</th>
-                <th scope="col">Pembeli</th>
-                <th scope="col">Barang</th>
-                <th scope="col" className="text-end">Total</th>
-                <th scope="col">Pembayaran</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order._id}>
-                  <td>
-                    <strong>{orderCode(order._id)}</strong>
-                    <br />
-                    {order.createdAt.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })}
-                  </td>
-                  <td>
-                    {order.name}
-                    <br />
-                    {order.phone}
-                    <br />
-                    <span style={{ whiteSpace: 'pre-line' }}>{order.address}</span>
-                  </td>
-                  <td>
-                    {order.items.map((item, index) => (
-                      <div key={index}>{item.name} × {item.quantity}</div>
-                    ))}
-                  </td>
-                  <td className="text-end text-nowrap">
-                    {order.shipping != null && (
-                      <div className="text-muted small">
-                        Barang {rupiah(order.total)}
-                        <br />
-                        Ongkir {rupiah(order.shipping)}
-                      </div>
-                    )}
-                    {rupiah(grandTotal(order))}
-                  </td>
-                  <td>
-                    <span className={`badge ${orderStatus(order).color}`}>{orderStatus(order).label}</span>
-                    {!order.paid && (
-                      <form action={setShipping.bind(null, order._id)} className="mt-2">
-                        <label htmlFor={`shipping-${order._id}`} className="form-label small mb-1">Ongkir</label>
-                        <div className="input-group input-group-sm flex-nowrap">
-                          <span className="input-group-text">Rp</span>
-                          <input
-                            id={`shipping-${order._id}`}
-                            name="shipping"
-                            className="form-control"
-                            style={{ minWidth: '90px' }}
-                            inputMode="numeric"
-                            pattern={rupiahPattern}
-                            title={rupiahHint}
-                            defaultValue={order.shipping?.toLocaleString('id-ID')}
-                            required
-                          />
-                          <button type="submit" className="btn btn-outline-primary">Simpan ongkir</button>
-                        </div>
-                      </form>
-                    )}
-                    {!order.paid && order.shipping != null && (
-                      <a href={whatsappLink(order)} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-success mt-2">
-                        Kabari lewat WhatsApp
-                      </a>
-                    )}
-                    {(order.paid || order.shipping != null) && (
-                      <form action={setPaid.bind(null, order._id, !order.paid)}>
-                        <button type="submit" className={`btn btn-sm mt-2 ${order.paid ? 'btn-outline-secondary' : 'btn-success'}`}>
-                          {order.paid ? 'Batalkan' : 'Tandai dibayar'}
-                        </button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <OrderTable
+          orders={orders.map((order) => ({
+            id: order._id,
+            code: orderCode(order._id),
+            date: order.createdAt.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }),
+            name: order.name,
+            phone: order.phone,
+            address: order.address,
+            items: order.items.map(({ name, quantity }) => ({ name, quantity })),
+            itemsTotal: order.total,
+            shipping: order.shipping ?? null,
+            grandTotal: grandTotal(order),
+            paid: order.paid,
+            status: orderStatus(order),
+            whatsapp: whatsappLink(order),
+          }))}
+          setShipping={setShipping}
+          setPaid={setPaid}
+        />
       )}
     </div>
   );

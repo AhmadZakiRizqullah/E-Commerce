@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import OrderItems from '@/components/OrderItems';
 import { connectDB } from '@/lib/db';
 import { grandTotal, orderCode, orderStatus } from '@/lib/order';
 import { rupiah } from '@/lib/rupiah';
@@ -41,23 +42,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
-      <ul className="list-group my-4">
-        {order.items.map((item, index) => (
-          <li key={index} className="list-group-item d-flex justify-content-between">
-            <span>{item.name} × {item.quantity}</span>
-            <span>{rupiah(item.price * item.quantity)}</span>
-          </li>
-        ))}
-        <li className="list-group-item d-flex justify-content-between">
-          <span>Ongkir</span>
-          <span>{order.shipping != null ? rupiah(order.shipping) : 'Sedang dihitung'}</span>
-        </li>
-        <li className="list-group-item d-flex justify-content-between fw-bold">
-          <span>{hasShipping ? 'Total' : 'Total belum termasuk ongkir'}</span>
-          <span>{total}</span>
-        </li>
-      </ul>
-      <p className="text-muted">Simpan alamat halaman ini untuk melihat status pesanan Anda.</p>
+      <OrderItems
+        items={order.items.map(({ name, price, quantity }) => ({ name, price, quantity }))}
+        shipping={order.shipping ?? null}
+        total={grandTotal(order)}
+      />
     </div>
   );
 }
