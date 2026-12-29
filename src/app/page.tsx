@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { rupiah } from '@/lib/rupiah';
 
 export default function Home() {
   return (
@@ -71,7 +72,7 @@ export default function Home() {
                   />
                   <div className="card-body text-center">
                     <h5 className="card-title">{product.name}</h5>
-                    <p className="text-primary fw-bold">Rp {product.price.toLocaleString()}</p>
+                    <p className="text-primary fw-bold">{rupiah(product.price)}</p>
                     <Link href="/product" className="btn btn-outline-primary btn-sm">
                       Lihat Produk
                     </Link>

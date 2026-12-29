@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { isValidObjectId } from 'mongoose';
 import { Product } from '@/models/Product';
 import { connectDB } from '@/lib/db';
+import { rupiah } from '@/lib/rupiah';
 import AddToCartButton from '@/components/AddToCartButton';
 
 export default async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -28,7 +29,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ id: 
         <div className="col-md-6">
           <h1>{product.name}</h1>
           {product.category && <p className="text-muted">{product.category}</p>}
-          <h3 className="text-primary">Rp {product.price.toLocaleString()}</h3>
+          <h3 className="text-primary">{rupiah(product.price)}</h3>
           <p>{product.description}</p>
           {product.stock != null && (
             <p>
@@ -68,7 +69,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ id: 
                   <img src={related.image} alt={related.name} className="card-img-top" />
                   <div className="card-body text-center">
                     <h6>{related.name}</h6>
-                    <p className="text-primary fw-bold">Rp {related.price.toLocaleString()}</p>
+                    <p className="text-primary fw-bold">{rupiah(related.price)}</p>
                     <a href={`/products/${related._id}`} className="btn btn-sm btn-outline-primary">
                       Lihat Detail
                     </a>

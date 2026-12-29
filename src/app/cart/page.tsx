@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import CheckoutForm from '@/components/CheckoutForm';
 import { loadCart, removeFromCart, setQuantity, store, type RootState } from '@/lib/cart';
+import { rupiah } from '@/lib/rupiah';
 
 interface Product {
   _id: string;
@@ -144,8 +145,8 @@ export default function CartPage() {
                             </button>
                           </div>
                         </td>
-                        <td className="text-end">Rp {item.product.price.toLocaleString()}</td>
-                        <td className="text-end">Rp {(item.product.price * item.quantity).toLocaleString()}</td>
+                        <td className="text-end">{rupiah(item.product.price)}</td>
+                        <td className="text-end">{rupiah(item.product.price * item.quantity)}</td>
                         <td className="text-center">
                           <button 
                             className="btn btn-sm btn-danger"
@@ -165,7 +166,7 @@ export default function CartPage() {
                 <div className="card-body">
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span>Subtotal</span>
-                    <span className="fw-bold">Rp {total.toLocaleString()}</span>
+                    <span className="fw-bold">{rupiah(total)}</span>
                   </div>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span>Pengiriman</span>
@@ -174,7 +175,7 @@ export default function CartPage() {
                   <hr />
                   <div className="d-flex justify-content-between align-items-center">
                     <span className="h5 mb-0">Total belum termasuk ongkir</span>
-                    <span className="h5 mb-0 text-primary">Rp {total.toLocaleString()}</span>
+                    <span className="h5 mb-0 text-primary">{rupiah(total)}</span>
                   </div>
                 </div>
               </div>

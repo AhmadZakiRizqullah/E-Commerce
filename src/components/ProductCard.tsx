@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { rupiah } from '@/lib/rupiah';
 
 interface Product {
   _id: string;
@@ -14,7 +15,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <img src={product.image} className="card-img-top rounded" alt={product.name} />
         <div className="card-body text-center">
           <h5 className="card-title">{product.name}</h5>
-          <p className="card-text fw-bold text-primary">Rp {product.price.toLocaleString()}</p>
+          <p className="card-text fw-bold text-primary">{rupiah(product.price)}</p>
           <Link href={`/products/${product._id}`} className="btn btn-outline-primary btn-sm">
             Detail Produk
           </Link>
