@@ -1,51 +1,59 @@
 'use client';
+import { Suspense } from 'react';
+import Form from 'next/form';
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/lib/cart';
 
+function SearchField({ search = '' }: { search?: string }) {
+  return (
+    <Form action="/product" role="search" className="site-search">
+      <input
+        key={search}
+        type="search"
+        name="cari"
+        aria-label="Cari produk"
+        placeholder="Cari produk"
+        defaultValue={search}
+        className="form-control"
+      />
+      <button type="submit" className="btn">Cari</button>
+    </Form>
+  );
+}
+
+// Isian mengikuti alamat, jadi tetap benar setelah tombol kembali atau muat ulang.
+function CurrentSearch() {
+  return <SearchField search={useSearchParams().get('cari') ?? ''} />;
+}
+
 export default function Navbar() {
+  const pathname = usePathname();
   const cartCount = useSelector((state: RootState) =>
     Object.values(state.cart.items).reduce((sum, quantity) => sum + quantity, 0)
   );
-  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+    <header className="site-header">
       <div className="container">
-        <Link href="/" className="navbar-brand fw-bold text-primary">
-          🛍️ E-Commerce
-        </Link>
-        <button
-          className="navbar-toggler"
-          type="button"
-          aria-controls="navbarNav"
-          aria-expanded={menuOpen}
-          aria-label="Menu navigasi"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          <span className="navbar-toggler-icon"></span>
-        </button>
-        <div className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`} id="navbarNav">
-          <ul className="navbar-nav ms-auto" onClick={() => setMenuOpen(false)}>
-            <li className="nav-item">
-              <Link href="/product" className="nav-link">
-                Produk
-              </Link>
-            </li>
-            <li className="nav-item">
-              <Link href="/cart" className="nav-link position-relative">
-                🛒 Keranjang
-                {cartCount > 0 && (
-                  <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            </li>
-          </ul>
-        </div>
+        <Link href="/" className="wordmark">E-Commerce</Link>
+        <Suspense fallback={<SearchField />}>
+          <CurrentSearch />
+        </Suspense>
+        <nav className="site-nav" aria-label="Menu utama">
+          <Link href="/product" aria-current={pathname === '/product' ? 'page' : undefined}>Produk</Link>
+          <Link href="/cart" aria-current={pathname === '/cart' ? 'page' : undefined}>
+            Keranjang
+            {cartCount > 0 && (
+              <span className="cart-count">
+                {cartCount}
+                <span className="visually-hidden"> barang</span>
+              </span>
+            )}
+          </Link>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }

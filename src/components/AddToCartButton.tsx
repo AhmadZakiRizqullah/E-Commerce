@@ -9,14 +9,13 @@ export default function AddToCartButton({ productId }: { productId: string }) {
 
   return (
     <>
-      <button type="button" className="btn btn-success btn-lg" onClick={() => dispatch(addToCart(productId))}>
-        🛒 Tambah ke Keranjang
+      <button type="button" className="btn btn-primary btn-lg w-100" onClick={() => dispatch(addToCart(productId))}>
+        Tambah ke keranjang
       </button>
-      <p className="mt-2" role="status">
+      <p className="mt-2 mb-0" role="status">
         {quantity > 0 && (
           <>
-            {quantity} di keranjang.{' '}
-            <Link href="/cart" className="text-primary text-decoration-underline">Lihat keranjang</Link>
+            {quantity} di keranjang. <Link href="/cart" className="text-link">Lihat keranjang</Link>
           </>
         )}
       </p>

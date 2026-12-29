@@ -1,11 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FiShoppingCart, FiTrash2, FiMinus, FiPlus, FiArrowLeft } from 'react-icons/fi';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import CheckoutForm from '@/components/CheckoutForm';
+import SpecList from '@/components/SpecList';
 import { loadCart, removeFromCart, setQuantity, store, type RootState } from '@/lib/cart';
 import { rupiah } from '@/lib/rupiah';
 
@@ -56,152 +56,90 @@ export default function CartPage() {
     .filter((product) => items[product._id])
     .map((product) => ({ product, quantity: items[product._id] }));
   const total = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-
-  if (ordered || !loaded || (!isEmpty && !products && !failed)) {
-    return (
-      <div className="container py-5">
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const loading = ordered || !loaded || (!isEmpty && !products && !failed);
 
   return (
-    <div className="container py-5">
-      <div className="card shadow-sm border-0 rounded-lg">
-        <div className="card-header bg-white py-3">
-          <h2 className="text-center font-weight-bold text-primary mb-0">
-            <FiShoppingCart className="me-2" />Keranjang Belanja
-          </h2>
+    <div className="container page">
+      <h1>Keranjang</h1>
+      {goneCount > 0 && (
+        <div className="alert alert-warning" role="alert">
+          {goneCount} produk sudah tidak tersedia dan dihapus dari keranjang Anda.
         </div>
-        <div className="card-body p-4">
-          {goneCount > 0 && (
-            <div className="alert alert-warning" role="alert">
-              {goneCount} produk sudah tidak tersedia dan dihapus dari keranjang Anda.
-            </div>
-          )}
-          {!isEmpty && !products ? (
-            <div className="alert alert-danger mb-0" role="alert">
-              Keranjang gagal dimuat. Isinya tetap tersimpan, silakan muat ulang halaman ini.
-            </div>
-          ) : isEmpty ? (
-            <div className="text-center py-5">
-              <div className="display-1 text-muted mb-4">
-                <FiShoppingCart />
-              </div>
-              <h3 className="text-muted mb-4">Keranjang belanja Anda kosong</h3>
-              <p className="text-muted mb-4">Silakan tambahkan produk ke keranjang Anda</p>
-              <Link href="/product" className="btn btn-primary btn-lg">
-                <FiArrowLeft className="me-2" />Lanjutkan Belanja
-              </Link>
-            </div>
-          ) : (
-            <>
-              <div className="table-responsive">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th scope="col" style={{ width: "50%" }}>Produk</th>
-                      <th scope="col" className="text-center">Jumlah</th>
-                      <th scope="col" className="text-end">Harga Satuan</th>
-                      <th scope="col" className="text-end">Total</th>
-                      <th scope="col" className="text-center">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cartItems.map((item) => (
-                      <tr key={item.product._id}>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <img 
-                              src={item.product.image} 
-                              alt={item.product.name}
-                              className="me-3"
-                              style={{ width: '50px', height: '50px', objectFit: 'cover' }}
-                            />
-                            <span>{item.product.name}</span>
-                          </div>
-                        </td>
-                        <td className="text-center">
-                          <div className="d-flex align-items-center justify-content-center">
-                            <button 
-                              className="btn btn-sm btn-outline-secondary"
-                              aria-label="Kurangi jumlah"
-                              disabled={item.quantity === 1}
-                              onClick={() => dispatch(setQuantity({ id: item.product._id, quantity: item.quantity - 1 }))}
-                            >
-                              <FiMinus />
-                            </button>
-                            <span className="mx-2">{item.quantity}</span>
-                            <button 
-                              className="btn btn-sm btn-outline-secondary"
-                              aria-label="Tambah jumlah"
-                              onClick={() => dispatch(setQuantity({ id: item.product._id, quantity: item.quantity + 1 }))}
-                            >
-                              <FiPlus />
-                            </button>
-                          </div>
-                        </td>
-                        <td className="text-end">{rupiah(item.product.price)}</td>
-                        <td className="text-end">{rupiah(item.product.price * item.quantity)}</td>
-                        <td className="text-center">
-                          <button 
-                            className="btn btn-sm btn-danger"
-                            aria-label="Hapus"
-                            onClick={() => dispatch(removeFromCart(item.product._id))}
-                          >
-                            <FiTrash2 />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              
-              <div className="card mt-4 border-0 bg-light">
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span>Subtotal</span>
-                    <span className="fw-bold">{rupiah(total)}</span>
+      )}
+      {loading ? (
+        <p className="notice" role="status">{ordered ? 'Membuka pesanan Anda...' : 'Memuat keranjang...'}</p>
+      ) : isEmpty ? (
+        <div className="notice">
+          <p>Keranjang Anda masih kosong.</p>
+          <Link href="/product" className="btn btn-primary">Lihat semua produk</Link>
+        </div>
+      ) : !products ? (
+        <p className="notice" role="alert">Keranjang gagal dimuat. Isinya tetap tersimpan, silakan muat ulang halaman ini.</p>
+      ) : (
+        <div className="cart">
+          <div>
+            <ul className="cart-list">
+              {cartItems.map(({ product, quantity }) => (
+                <li key={product._id} className="cart-row">
+                  <img src={product.image} alt="" width={96} height={96} className="photo" />
+                  <div className="name">
+                    <strong>{product.name}</strong>
+                    <div className="text-muted">{rupiah(product.price)}</div>
                   </div>
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span>Pengiriman</span>
-                    <span className="fw-bold">Dihitung setelah pesanan dibuat</span>
-                  </div>
-                  <hr />
-                  <div className="d-flex justify-content-between align-items-center">
-                    <span className="h5 mb-0">Total belum termasuk ongkir</span>
-                    <span className="h5 mb-0 text-primary">{rupiah(total)}</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="d-flex justify-content-between mt-4">
-                <Link href="/product" className="btn btn-outline-primary">
-                  <FiArrowLeft className="me-2" />Lanjutkan Belanja
-                </Link>
-                {!checkingOut && (
-                  <button className="btn btn-primary" onClick={() => setCheckingOut(true)}>
-                    Checkout
+                  <button
+                    type="button"
+                    className="btn btn-link"
+                    aria-label={`Hapus ${product.name}`}
+                    onClick={() => dispatch(removeFromCart(product._id))}
+                  >
+                    Hapus
                   </button>
-                )}
-              </div>
-              {checkingOut && (
-                <CheckoutForm
-                  items={items}
-                  total={total}
-                  onStale={() => setRefresh(refresh + 1)}
-                  onOrdered={handleOrdered}
-                />
-              )}
-            </>
-          )}
+                  <div className="stepper">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary"
+                      aria-label={`Kurangi jumlah ${product.name}`}
+                      disabled={quantity === 1}
+                      onClick={() => dispatch(setQuantity({ id: product._id, quantity: quantity - 1 }))}
+                    >
+                      −
+                    </button>
+                    <output>{quantity}</output>
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary"
+                      aria-label={`Tambah jumlah ${product.name}`}
+                      onClick={() => dispatch(setQuantity({ id: product._id, quantity: quantity + 1 }))}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <p className="price">{rupiah(product.price * quantity)}</p>
+                </li>
+              ))}
+            </ul>
+            <Link href="/product" className="btn btn-link px-0 mt-2">Lanjutkan belanja</Link>
+          </div>
+
+          <div>
+            <h2 className="h4">Ringkasan</h2>
+            <SpecList rows={[['Pengiriman', 'Dihitung setelah pesanan dibuat']]} />
+            <p className="total">Total belum termasuk ongkir <span className="price">{rupiah(total)}</span></p>
+            {checkingOut ? (
+              <CheckoutForm
+                items={items}
+                total={total}
+                onStale={() => setRefresh(refresh + 1)}
+                onOrdered={handleOrdered}
+              />
+            ) : (
+              <button type="button" className="btn btn-primary btn-lg w-100" onClick={() => setCheckingOut(true)}>
+                Isi data pengiriman
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 export default function Footer() {
-    return (
-      <footer className="bg-dark text-white text-center py-3 mt-5">
-        <p>© {new Date().getFullYear()} E-Commerce. All rights reserved.</p>
-      </footer>
-    );
-  }
-  
+  return (
+    <footer className="site-footer">
+      <div className="container">
+        <p>© {new Date().getFullYear()} E-Commerce</p>
+        <p>Proyek portofolio. Produk dan harga di situs ini hanya contoh.</p>
+      </div>
+    </footer>
+  );
+}

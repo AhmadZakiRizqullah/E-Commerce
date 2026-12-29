@@ -13,6 +13,6 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const product: ProductData | null = await Product.findById(id);
   if (!product) return notFound();
 
-  const { name, price, description, image } = product;
-  return <ProductForm product={{ _id: String(product._id), name, price, description, image }} />;
+  const { name, price, description, image, category, specs } = product;
+  return <ProductForm product={{ _id: String(product._id), name, price, description, image, category, specs }} />;
 }
