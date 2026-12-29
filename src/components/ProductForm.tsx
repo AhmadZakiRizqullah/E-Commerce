@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import { FiBox, FiDollarSign, FiFileText, FiImage, FiPlus } from 'react-icons/fi';
+import { FiBox, FiDollarSign, FiFileText, FiImage, FiList, FiPlus, FiTag } from 'react-icons/fi';
+import { categories } from '@/lib/catalog';
 import { rupiahHint, rupiahPattern } from '@/lib/rupiah';
 
 export interface ProductData {
@@ -12,23 +13,32 @@ export interface ProductData {
   price: number;
   description: string;
   image: string;
+  category?: string;
+  specs?: string;
 }
 
-const emptyForm = { name: '', price: '', description: '', image: '' };
+const emptyForm = { name: '', price: '', category: '', specs: '', description: '', image: '' };
 
 // Dengan `product` form ini mengedit, tanpa `product` form ini menambah.
 export default function ProductForm({ product }: { product?: ProductData }) {
   const router = useRouter();
   const [form, setForm] = useState(
     product
-      ? { name: product.name, price: product.price.toLocaleString('id-ID'), description: product.description, image: product.image }
+      ? {
+          name: product.name,
+          price: product.price.toLocaleString('id-ID'),
+          category: product.category ?? '',
+          specs: product.specs ?? '',
+          description: product.description,
+          image: product.image,
+        }
       : emptyForm
   );
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setSuccess(false);
   };
@@ -60,16 +70,16 @@ export default function ProductForm({ product }: { product?: ProductData }) {
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <div className="card shadow-sm border-0 rounded-lg">
-            <div className="card-header bg-white py-3">
-              <h3 className="text-center font-weight-bold text-primary mb-0">
+            <div className="card-header bg-transparent py-3">
+              <h1 className="h3 text-center text-primary mb-0">
                 {product ? 'Edit Produk' : <><FiPlus className="me-2" />Tambah Produk Baru</>}
-              </h3>
+              </h1>
             </div>
             <div className="card-body p-4">
               {success && (
                 <div className="alert alert-success alert-dismissible fade show" role="alert">
                   Produk berhasil ditambahkan!
-                  <button type="button" className="btn-close" onClick={() => setSuccess(false)}></button>
+                  <button type="button" className="btn-close" aria-label="Tutup" onClick={() => setSuccess(false)}></button>
                 </div>
               )}
               {failed && (
@@ -118,6 +128,42 @@ export default function ProductForm({ product }: { product?: ProductData }) {
                   </div>
                 </div>
                 
+                <div className="mb-3">
+                  <label htmlFor="category" className="form-label d-flex align-items-center">
+                    <FiTag className="me-2 text-primary" /> Kategori
+                  </label>
+                  <select
+                    id="category"
+                    name="category"
+                    value={form.category}
+                    className="form-select form-select-lg"
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Pilih kategori</option>
+                    {categories.map((category) => <option key={category}>{category}</option>)}
+                  </select>
+                </div>
+
+                <div className="mb-3">
+                  <label htmlFor="specs" className="form-label d-flex align-items-center">
+                    <FiList className="me-2 text-primary" /> Spesifikasi
+                  </label>
+                  <textarea
+                    id="specs"
+                    name="specs"
+                    value={form.specs}
+                    placeholder={'Baterai: 30 jam\nBerat: 250 g'}
+                    className="form-control form-control-lg"
+                    rows={4}
+                    onChange={handleChange}
+                    aria-describedby="specs-hint"
+                  />
+                  <div id="specs-hint" className="form-text">
+                    Satu spesifikasi per baris, dipisah titik dua. Tiga baris pertama tampil di daftar produk.
+                  </div>
+                </div>
+
                 <div className="mb-3">
                   <label htmlFor="description" className="form-label d-flex align-items-center">
                     <FiFileText className="me-2 text-primary" /> Deskripsi

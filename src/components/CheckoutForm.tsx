@@ -31,8 +31,8 @@ export default function CheckoutForm({ items, total, onStale, onOrdered }: Props
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4">
-      <h3 className="h5 mb-3">Data Pengiriman</h3>
+    <form onSubmit={handleSubmit} className="checkout">
+      <h2 className="h4">Data pengiriman</h2>
       <div className="mb-3">
         <label htmlFor="name" className="form-label">Nama</label>
         <input id="name" name="name" className="form-control" autoComplete="name" maxLength={100} required autoFocus />
@@ -47,8 +47,8 @@ export default function CheckoutForm({ items, total, onStale, onOrdered }: Props
       </div>
       {message && <div className="alert alert-danger" role="alert">{message}</div>}
       <p className="text-muted">Setelah pesanan dibuat, penjual menghitung ongkir dan mengabari Anda. Pembayaran lewat transfer bank.</p>
-      <button type="submit" className="btn btn-primary btn-lg" disabled={sending}>
-        {sending ? 'Mengirim...' : 'Buat Pesanan'}
+      <button type="submit" className="btn btn-primary btn-lg w-100" disabled={sending}>
+        {sending ? 'Mengirim...' : 'Buat pesanan'}
       </button>
     </form>
   );

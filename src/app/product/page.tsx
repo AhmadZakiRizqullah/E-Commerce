@@ -1,55 +1,34 @@
-'use client';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
-import ProductCard from '@/components/ProductCard';
+import Catalog from '@/components/Catalog';
+import CategoryNav from '@/components/CategoryNav';
+import { categories } from '@/lib/catalog';
 
-interface Product {
-  _id: string;
-  name: string;
-  price: number;
-  image: string;
+interface Props {
+  searchParams: Promise<{ kategori?: string | string[]; cari?: string | string[] }>;
 }
 
-export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+async function readFilter(searchParams: Props['searchParams']) {
+  const { kategori, cari = '' } = await searchParams;
+  const category = categories.find((name) => name === kategori) ?? '';
+  const search = String(cari).trim();
+  const title = search ? `Hasil untuk "${search}"${category && ` di ${category}`}` : category || 'Semua produk';
+  return { category, search, title };
+}
 
-  const fetchProducts = async () => {
-    try {
-      const res = await axios.get('/api/products');
-      setProducts(res.data);
-    } catch (error) {
-      console.error('Error fetching products:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+export async function generateMetadata({ searchParams }: Props) {
+  const { title } = await readFilter(searchParams);
+  return { title };
+}
 
-  useEffect(() => {
-    fetchProducts();
-    // Polling setiap 10 detik
-    const interval = setInterval(fetchProducts, 10000);
-    
-    // Cleanup interval saat component unmount
-    return () => clearInterval(interval);
-  }, []);
+export default async function ProductsPage({ searchParams }: Props) {
+  const { category, search, title } = await readFilter(searchParams);
 
   return (
-    <div className="container mt-4">
-      <h2 className="text-center">Produk Kami</h2>
-      <div className="row mt-4">
-        {loading ? (
-          <div className="text-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
-          </div>
-        ) : (
-          products.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))
-        )}
+    <>
+      <CategoryNav current={category} search={search} />
+      <div className="container page">
+        <h1>{title}</h1>
+        <Catalog category={category} search={search} />
       </div>
-    </div>
+    </>
   );
 }

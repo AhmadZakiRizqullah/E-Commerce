@@ -5,6 +5,9 @@ interface IProduct extends Document {
   price: number;
   description: string;
   image: string;
+  // Kosong pada produk yang dibuat sebelum ada kategori dan spesifikasi.
+  category?: string;
+  specs?: string;
 }
 
 const ProductSchema = new Schema<IProduct>({
@@ -12,6 +15,8 @@ const ProductSchema = new Schema<IProduct>({
   price: { type: Number, required: true },
   description: { type: String, required: true },
   image: { type: String, required: true },
+  category: String,
+  specs: String,
 });
 
 export const Product = mongoose.models.Product || model<IProduct>('Product', ProductSchema);

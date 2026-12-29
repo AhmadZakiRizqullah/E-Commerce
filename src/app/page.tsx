@@ -1,121 +1,84 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import CategoryNav from '@/components/CategoryNav';
+import type { ProductData } from '@/components/ProductForm';
+import ProductList from '@/components/ProductList';
+import SpecList from '@/components/SpecList';
+import { specRows } from '@/lib/catalog';
+import { connectDB } from '@/lib/db';
 import { rupiah } from '@/lib/rupiah';
+import { Product } from '@/models/Product';
+
+// Tanpa ini Next.js membekukan daftar produk saat build.
+export const dynamic = 'force-dynamic';
+
+const howToOrder = [
+  ['Akun', 'Tidak perlu mendaftar.'],
+  ['Ongkir', 'Dihitung penjual setelah pesanan masuk. Tunggu total akhirnya sebelum transfer.'],
+  ['Pembayaran', 'Transfer bank, dengan kode pesanan di berita transfer.'],
+  ['Status', 'Tampil di halaman pesanan Anda. Simpan alamat halamannya setelah memesan.'],
+];
+
+async function NewestProducts() {
+  let products: ProductData[];
+  try {
+    await connectDB();
+    products = await Product.find().sort({ _id: -1 }).limit(7);
+  } catch (error) {
+    console.error('Error fetching newest products:', error);
+    return <p className="notice" role="alert">Produk gagal dimuat. Muat ulang halaman ini sebentar lagi.</p>;
+  }
+  if (products.length === 0) return <p className="notice">Belum ada produk yang dijual.</p>;
+
+  const [newest, ...others] = products.map(({ _id, name, price, image, specs }) => ({ _id: String(_id), name, price, image, specs }));
+
+  return (
+    <>
+      <article className="datasheet">
+        <img src={newest.image} alt={newest.name} width={800} height={600} fetchPriority="high" className="photo" />
+        <div className="d-grid gap-3">
+          <div>
+            <p className="mb-1 text-muted">Baru masuk</p>
+            <h2>{newest.name}</h2>
+            <p className="price">{rupiah(newest.price)}</p>
+          </div>
+          <SpecList rows={specRows(newest.specs).slice(0, 6)} />
+          <Link href={`/products/${newest._id}`} className="btn btn-primary btn-lg">Lihat detail produk</Link>
+        </div>
+      </article>
+
+      {others.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2>Produk baru lainnya</h2>
+            <Link href="/product" className="btn btn-link px-0">Lihat semua produk</Link>
+          </div>
+          <ProductList products={others} />
+        </section>
+      )}
+    </>
+  );
+}
 
 export default function Home() {
   return (
     <>
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="container text-center">
-          <h1 className="fw-bold text-white">Temukan Produk Terbaik untuk Anda</h1>
-          <p className="lead text-white-50">Dapatkan diskon hingga 50% untuk produk pilihan</p>
-          <Link href="/product" className="btn btn-lg btn-light fw-bold">
-            Jelajahi Sekarang
-          </Link>
+      <CategoryNav />
+      <div className="container page pt-0">
+        <div className="intro">
+          <h1>Bandingkan spesifikasinya dulu, baru beli.</h1>
+          <p>Spesifikasi utama tertulis langsung di daftar produk, jadi tidak perlu membuka halaman satu per satu.</p>
         </div>
-      </section>
 
-      {/* Kategori Produk */}
-      <section className="categories py-5">
-        <div className="container text-center">
-          <h2 className="fw-bold">Kategori Populer</h2>
-          <div className="row mt-4">
-            {[
-              { name: 'Fashion', icon: '👗' },
-              { name: 'Elektronik', icon: '📱' },
-              { name: 'Kecantikan', icon: '💄' },
-              { name: 'Olahraga', icon: '🏀' },
-            ].map((category, index) => (
-              <div key={index} className="col-md-3">
-                <div className="category-card">
-                  <span className="category-icon">{category.icon}</span>
-                  <h5 className="mt-2">{category.name}</h5>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        <Suspense fallback={<p className="notice min-vh-100" role="status">Memuat produk...</p>}>
+          <NewestProducts />
+        </Suspense>
 
-      {/* Produk Terpopuler */}
-      <section className="popular-products py-5 bg-light">
-        <div className="container">
-          <h2 className="fw-bold text-center">🔥 Produk Terpopuler</h2>
-          <div className="row mt-4">
-            {[
-              {
-                id: 1,
-                name: 'Sneakers Nike Air',
-                price: 1500000,
-                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff'
-              },
-              {
-                id: 2,
-                name: 'Tas Ransel Premium',
-                price: 850000,
-                image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62'
-              },
-              {
-                id: 3,
-                name: 'Jam Tangan Classic',
-                price: 2000000,
-                image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d'
-              }
-            ].map((product) => (
-              <div key={product.id} className="col-md-4">
-                <div className="card product-card shadow-sm border-0">
-                  <img 
-                    src={`${product.image}?auto=format&fit=crop&w=500&q=60`} 
-                    className="card-img-top rounded" 
-                    alt={product.name}
-                    style={{ height: '300px', objectFit: 'cover' }}
-                  />
-                  <div className="card-body text-center">
-                    <h5 className="card-title">{product.name}</h5>
-                    <p className="text-primary fw-bold">{rupiah(product.price)}</p>
-                    <Link href="/product" className="btn btn-outline-primary btn-sm">
-                      Lihat Produk
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimoni */}
-      <section className="testimonials py-5">
-        <div className="container text-center">
-          <h2 className="fw-bold">💬 Apa Kata Mereka?</h2>
-          <div className="row mt-4">
-            {[
-              { name: 'Andi', text: 'Produk berkualitas, sangat puas!' },
-              { name: 'Rina', text: 'Pelayanan cepat dan ramah.' },
-              { name: 'Budi', text: 'Barang sesuai deskripsi, recommended!' },
-            ].map((testimonial, index) => (
-              <div key={index} className="col-md-4">
-                <div className="testimonial-card">
-                  <p>&quot;{testimonial.text}&quot;</p>
-                  <h6 className="fw-bold mt-2">- {testimonial.name}</h6>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Call to Action */}
-      <section className="cta py-5 bg-primary text-white text-center">
-        <div className="container">
-          <h2 className="fw-bold">💌 Dapatkan Penawaran Terbaik!</h2>
-          <p className="lead">Subscribe untuk mendapatkan diskon dan promo terbaru.</p>
-          <div className="d-flex justify-content-center">
-            <input type="email" className="form-control w-50 me-2" placeholder="Masukkan email Anda" />
-            <button className="btn btn-light fw-bold">Subscribe</button>
-          </div>
-        </div>
-      </section>
+        <section className="section how">
+          <h2>Cara pesan</h2>
+          <SpecList rows={howToOrder} />
+        </section>
+      </div>
     </>
   );
 }
