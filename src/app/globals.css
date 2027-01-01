@@ -283,8 +283,8 @@ h2 {
 
 .specs > div {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap; /* Nilai yang tidak muat turun ke baris berikutnya, supaya kata tidak patah di tengah. */
+  gap: 0 1rem;
   padding-block: 0.35rem;
   border-top: 1px solid var(--line);
 }
@@ -302,6 +302,7 @@ h2 {
 }
 
 .specs dd {
+  flex-grow: 1;
   font-weight: 500;
   text-align: right;
 }
@@ -583,11 +584,6 @@ h2 {
     column-gap: 3rem;
   }
 
-  .product-row {
-    grid-template-columns: 9rem minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-
   .datasheet,
   .intro {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -615,6 +611,11 @@ h2 {
 }
 
 @media (min-width: 992px) {
+  .product-row {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
   .cart {
     grid-template-columns: minmax(0, 1fr) 24rem;
     column-gap: 4rem;
